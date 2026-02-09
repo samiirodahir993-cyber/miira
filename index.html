@@ -1,0 +1,262 @@
+
+<!DOCTYPE html>
+<html lang="so">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Xisaabi | Income Tracker</title>
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0f0720;
+            color: #e2e8f0;
+        }
+        .glass {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .gradient-text {
+            background: linear-gradient(to right, #f472b6, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .btn-gradient {
+            background: linear-gradient(to right, #ec4899, #8b5cf6);
+            transition: all 0.3s ease;
+        }
+        .btn-gradient:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #0f0720; }
+        ::-webkit-scrollbar-thumb { background: #ec4899; border-radius: 10px; }
+    </style>
+</head>
+<body class="min-h-screen pb-10">
+
+    <!-- Notification Toast -->
+    <div id="toast" class="fixed top-6 right-6 z-50 hidden flex items-center gap-3 px-6 py-4 rounded-2xl border shadow-2xl transition-all duration-300">
+        <span id="toast-icon"></span>
+        <span id="toast-message" class="font-bold"></span>
+    </div>
+
+    <!-- Header -->
+    <header class="py-10 px-6 text-center">
+        <div class="inline-flex items-center gap-3 mb-2">
+            <div class="bg-gradient-to-br from-pink-500 to-violet-600 p-3 rounded-2xl shadow-lg">
+                <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>
+            </div>
+            <h1 class="text-4xl font-black gradient-text tracking-tighter">Xisaabi</h1>
+        </div>
+        <p class="text-slate-500 text-[10px] font-black uppercase tracking-[0.4em]">Maamulaha Dhaqaalaha Casriga Ah</p>
+    </header>
+
+    <main class="max-w-5xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 gap-8">
+        
+        <!-- Left Column: Summary & Form -->
+        <div class="lg:col-span-5 space-y-6">
+            
+            <!-- Balance Card -->
+            <div class="p-8 rounded-[2.5rem] bg-gradient-to-br from-violet-600 to-indigo-800 shadow-2xl shadow-violet-900/30 relative overflow-hidden group">
+                <div class="relative z-10">
+                    <p class="text-violet-200 text-xs font-black uppercase tracking-widest mb-2 opacity-80">Haraagaaga</p>
+                    <h2 id="total-balance" class="text-5xl font-black text-white tracking-tight mb-8">$0.00</h2>
+                    
+                    <div class="grid grid-cols-2 gap-4 bg-black/20 p-5 rounded-3xl backdrop-blur-sm border border-white/5">
+                        <div>
+                            <p class="text-violet-200 text-[10px] font-black uppercase mb-1 opacity-70">Dakhliga</p>
+                            <p id="total-income" class="text-emerald-400 text-xl font-black">$0.00</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-violet-200 text-[10px] font-black uppercase mb-1 opacity-70">Kharashka</p>
+                            <p id="total-expense" class="text-pink-400 text-xl font-black">$0.00</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Form Card -->
+            <section class="glass rounded-[2rem] p-8 shadow-sm">
+                <h3 class="text-xl font-black text-white mb-6 flex items-center gap-3">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ec4899" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+                    Diiwaangeli
+                </h3>
+                <form id="transaction-form" class="space-y-4">
+                    <div class="space-y-1">
+                        <label class="text-[10px] font-black text-slate-500 uppercase ml-2 tracking-widest">Waa maxay?</label>
+                        <input type="text" id="desc" placeholder="tusaale: Adeegga guriga" class="w-full bg-slate-900/80 border border-white/10 rounded-2xl px-6 py-4 text-white focus:outline-none focus:ring-2 focus:ring-pink-500/40 transition-all font-medium">
+                    </div>
+                    
+                    <div class="flex gap-3">
+                        <div class="flex-1 space-y-1">
+                            <label class="text-[10px] font-black text-slate-500 uppercase ml-2 tracking-widest">Lacagta</label>
+                            <input type="number" id="amount" placeholder="0.00" class="w-full bg-slate-900/80 border border-white/10 rounded-2xl px-6 py-4 text-white focus:outline-none focus:ring-2 focus:ring-pink-500/40 transition-all font-bold">
+                        </div>
+                        <div class="space-y-1">
+                            <label class="text-[10px] font-black text-slate-500 uppercase ml-2 tracking-widest">Nooca</label>
+                            <select id="type" class="h-[58px] bg-slate-900 border border-white/10 rounded-2xl px-4 text-white font-black cursor-pointer outline-none">
+                                <option value="expense">Bixi</option>
+                                <option value="income">Hel</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full py-5 btn-gradient text-white font-black rounded-2xl shadow-xl mt-4 text-lg">
+                        Ku dar Liiska
+                    </button>
+                </form>
+            </section>
+        </div>
+
+        <!-- Right Column: List -->
+        <div class="lg:col-span-7">
+            <div class="flex items-center justify-between mb-8">
+                <h3 class="text-2xl font-black text-white tracking-tight">Xisaabaadkii Hore</h3>
+                <div class="glass px-4 py-2 rounded-2xl border border-white/10">
+                    <span id="count-badge" class="text-xs font-black text-pink-400 uppercase">0 dhacdo</span>
+                </div>
+            </div>
+
+            <div id="history-list" class="space-y-4">
+                <!-- Transactions will appear here -->
+                <div class="py-24 text-center border-2 border-dashed border-white/5 rounded-[3rem]">
+                    <p class="text-slate-600 font-bold uppercase tracking-widest text-sm">Liisku waa madhan yahay</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="text-center py-12 text-slate-700 text-[10px] font-black uppercase tracking-[0.4em] border-t border-white/5 mt-10">
+        &copy; 2024 <span class="text-pink-500">Xisaabi</span> • Developed by You
+    </footer>
+
+    <!-- JavaScript logic -->
+    <script>
+        // State
+        let transactions = [];
+
+        // DOM Elements
+        const form = document.getElementById('transaction-form');
+        const descInput = document.getElementById('desc');
+        const amountInput = document.getElementById('amount');
+        const typeInput = document.getElementById('type');
+        const historyList = document.getElementById('history-list');
+        const totalBalanceEl = document.getElementById('total-balance');
+        const totalIncomeEl = document.getElementById('total-income');
+        const totalExpenseEl = document.getElementById('total-expense');
+        const countBadge = document.getElementById('count-badge');
+        const toast = document.getElementById('toast');
+        const toastMsg = document.getElementById('toast-message');
+
+        // Functions
+        function showToast(message, type) {
+            toastMsg.innerText = message;
+            toast.className = `fixed top-6 right-6 z-50 flex items-center gap-3 px-6 py-4 rounded-2xl border shadow-2xl transition-all duration-300 ${
+                type === 'success' ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400' : 'bg-rose-500/10 border-rose-500/20 text-rose-400'
+            }`;
+            toast.classList.remove('hidden');
+            setTimeout(() => toast.classList.add('hidden'), 3000);
+        }
+
+        function updateUI() {
+            // Update Stats
+            const income = transactions
+                .filter(t => t.type === 'income')
+                .reduce((acc, t) => acc + t.amount, 0);
+            const expense = transactions
+                .filter(t => t.type === 'expense')
+                .reduce((acc, t) => acc + t.amount, 0);
+            const balance = income - expense;
+
+            totalBalanceEl.innerText = `$${balance.toLocaleString()}`;
+            totalIncomeEl.innerText = `$${income.toLocaleString()}`;
+            totalExpenseEl.innerText = `$${expense.toLocaleString()}`;
+            countBadge.innerText = `${transactions.length} dhacdo`;
+
+            // Update List
+            if (transactions.length === 0) {
+                historyList.innerHTML = `
+                    <div class="py-24 text-center border-2 border-dashed border-white/5 rounded-[3rem]">
+                        <p class="text-slate-600 font-bold uppercase tracking-widest text-sm">Liisku waa madhan yahay</p>
+                    </div>
+                `;
+                return;
+            }
+
+            historyList.innerHTML = transactions.map(t => `
+                <div class="flex items-center justify-between p-6 rounded-[2rem] glass hover:bg-white/[0.07] transition-all group">
+                    <div class="flex items-center gap-5">
+                        <div class="p-4 rounded-2xl ${t.type === 'income' ? 'bg-emerald-500/10 text-emerald-400' : 'bg-pink-500/10 text-pink-400'}">
+                            ${t.type === 'income' 
+                                ? '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>' 
+                                : '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/><polyline points="17 18 23 18 23 12"/></svg>'}
+                        </div>
+                        <div>
+                            <p class="font-black text-white text-lg leading-none mb-1">${t.description}</p>
+                            <p class="text-[10px] text-slate-500 font-black uppercase tracking-tighter">${t.date}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-6">
+                        <p class="text-xl font-black tracking-tight ${t.type === 'income' ? 'text-emerald-400' : 'text-pink-400'}">
+                            ${t.type === 'income' ? '+' : '-'}$${t.amount.toLocaleString()}
+                        </p>
+                        <button onclick="deleteTransaction('${t.id}')" class="p-3 text-slate-600 hover:text-rose-400 hover:bg-rose-400/10 rounded-2xl opacity-0 group-hover:opacity-100 transition-all">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function deleteTransaction(id) {
+            transactions = transactions.filter(t => t.id !== id);
+            updateUI();
+            showToast('Waa la tirtiray.', 'success');
+        }
+
+        // Event Listeners
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const desc = descInput.value.trim();
+            const amount = parseFloat(amountInput.value);
+
+            // Validation
+            if (!desc) {
+                showToast('Fadlan qor waxa aad lacagta ku bixisay.', 'error');
+                return;
+            }
+            if (isNaN(amount) || amount <= 0) {
+                showToast('Fadlan qor cadad sax ah.', 'error');
+                return;
+            }
+
+            const newT = {
+                id: Date.now().toString(),
+                description: desc,
+                amount: amount,
+                type: typeInput.value,
+                date: new Date().toLocaleDateString('so-SO')
+            };
+
+            transactions.unshift(newT);
+            updateUI();
+            
+            // Clear inputs
+            descInput.value = '';
+            amountInput.value = '';
+            
+            showToast('Waa lagu daray si guul ah!', 'success');
+        });
+
+        // Initial Load
+        updateUI();
+    </script>
+</body>
+</html>
